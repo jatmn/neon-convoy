@@ -69,6 +69,7 @@ function glowLine(
 
 /** Draws the game world at its logical 1200 × 600 resolution. */
 export class Renderer {
+  private readonly reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
   canvas: HTMLCanvasElement;
   ctx: CanvasRenderingContext2D | null;
   backgroundSector = 0;
@@ -644,7 +645,8 @@ export class Renderer {
     ctx.setTransform(this.canvas.width / W, 0, 0, this.canvas.height / H, 0, 0);
     ctx.imageSmoothingEnabled = false;
     if (this.background) ctx.drawImage(this.background, 0, 0);
-    const time = typeof performance !== 'undefined' ? performance.now() / 1000 : game.elapsed || 0;
+    // Freeze decorative motion without slowing the simulation or the moving drones.
+    const time = this.reducedMotion.matches ? 0 : performance.now() / 1000;
     for (let lane = 0; lane < 5; lane++) {
       const x = (time * (65 + lane * 25) + lane * 389) % (W + 100);
       const y = 397 + lane * 2;
