@@ -48,6 +48,20 @@ const toolInfo: { id: Tool; name: string; label: string; desc: string; key: stri
     desc: 'Equips permanent landing jets to survive long falls. Assign to each drone that needs them.',
     key: '6',
   },
+  {
+    id: 'ramp',
+    name: 'Ramp',
+    label: 'Gain height',
+    desc: 'Build a steep ramp up one deck. Start about a quarter-screen before the ledge.',
+    key: '7',
+  },
+  {
+    id: 'warp',
+    name: 'Warp',
+    label: 'Skip a barrier',
+    desc: 'Link two gates through a barrier. Aim for clear ground at the same height.',
+    key: '8',
+  },
 ];
 function $<T extends Element = HTMLElement>(selector: string, root: ParentNode = document): T {
   const element = root.querySelector<T>(selector);
@@ -94,7 +108,7 @@ for (const tool of toolInfo) {
   $('.tool-count', button).id = `count-${tool.id}`;
   $<SVGUseElement>('use', button).setAttribute('href', `#icon-${tool.id}`);
   $('strong', button).textContent = tool.name;
-  $('small', button).textContent = tool.label;
+  button.title = tool.label;
   button.onclick = () => selectTool(tool.id);
   $('#tools').append(button);
 }
@@ -127,9 +141,7 @@ function save() {
 }
 function drawLevels() {
   const completed = LEVELS.filter((l) => progress[l.id]?.completed).length;
-  $('#campaign-complete').textContent = `${completed} / 10 sectors cleared`;
-  $('#campaign-percent').textContent = `${completed * 10}%`;
-  $('#campaign-fill').style.width = `${completed * 10}%`;
+  $('#campaign-complete').textContent = `${completed} / ${LEVELS.length} cleared`;
   const cards = LEVELS.map((level, index) => {
     const card = $('.level-card', cloneTemplate('#level-card-template'));
     const current = index === levelIndex;
@@ -139,13 +151,15 @@ function drawLevels() {
     card.classList.toggle('completed', cleared);
     if (current) card.setAttribute('aria-current', 'step');
     $('.level-number', card).textContent = pad(index + 1);
-    $('strong', card).textContent = level.name;
-    $('small', card).textContent = String(difficultyLabel(level));
-    $('.level-status', card).textContent = cleared ? '✓' : current ? '↗' : '·';
+    card.title = `${level.name} — ${level.subtitle} · ${difficultyLabel(level)}${cleared ? ' · Cleared' : ''}`;
+    card.setAttribute('aria-label', `Sector ${level.id}: ${card.title}`);
     card.addEventListener('click', () => loadLevel(index));
     return card;
   });
-  $('#levels').replaceChildren(...cards);
+  const levels = $('#levels');
+  levels.replaceChildren(...cards);
+  const active = cards[levelIndex];
+  levels.scrollLeft = active.offsetLeft - (levels.clientWidth - active.offsetWidth) / 2;
 }
 function loadLevel(index: number) {
   if ($<HTMLDialogElement>('#modal').open) $<HTMLDialogElement>('#modal').close();
@@ -163,9 +177,11 @@ function loadLevel(index: number) {
   audio.setPaused(true);
   const level = game.level;
   $('#level-name').textContent = level.name;
-  $('#level-subtitle').textContent = level.subtitle || 'Find the route. Give the order. Bring them home.';
+  $('.battlefield-shell').classList.toggle('high-deck', level.spawn.y < 500);
+  $('.battlefield-shell').classList.toggle('long-title', level.name.length > 12);
+
   $('#sector-label').textContent = `SECTOR ${pad(index + 1)}`;
-  $('#field-coordinates').textContent = `SECTOR ${pad(index + 1)} / LIVE FEED`;
+
   $('#difficulty span').textContent = String(difficultyLabel(level));
   document.querySelectorAll('#difficulty i').forEach((bar, i) => {
     bar.classList.toggle('on', i < Number(level.difficulty || 1));
@@ -191,21 +207,29 @@ function selectTool(id: Tool) {
   updateTools();
   if (editing) finishEdit();
 }
+// The HUD is sampled every frame. Leave unchanged text nodes in place.
+function setText(selector: string, value: string) {
+  const element = $(selector);
+  if (element.textContent !== value) element.textContent = value;
+}
 function updateHUD() {
-  $('#saved').textContent = pad(game.saved);
-  $('#rescue-total').textContent = `/ ${game.level.total}`;
-  $('#target').textContent = `TARGET ${game.level.required} TO RESCUE`;
-  $('#active').textContent = pad(
-    game.drones.filter((d) => !['saved', 'dead', 'lost'].includes(d.state)).length,
-  );
-  $('#waiting').textContent = `${Math.max(0, game.level.total - game.spawned)} AWAITING · ${game.lost} LOST`;
-  $('#timer').textContent = clock(game.remaining);
+  setText('#saved', pad(game.saved));
+  setText('#rescue-total', `/ ${game.level.total}`);
+  setText('#target', `GOAL ${pad(game.level.required)}`);
+  setText('#active', pad(game.drones.filter((d) => !['saved', 'dead', 'lost'].includes(d.state)).length));
+  setText('#waiting', `${Math.max(0, game.level.total - game.spawned)} LEFT · ${game.lost} LOST`);
+  setText('#timer', clock(game.remaining));
   $('#timer').classList.toggle('urgent', game.remaining < 30);
-  $('#score').textContent = pad(game.score, 5);
-  $('#best').textContent = game.sandbox
-    ? 'TERRAIN LAB · UNRANKED'
-    : `PERSONAL BEST ${progress[game.level.id]?.score ? pad(progress[game.level.id].score ?? 0, 5) : '—'}`;
-  $('#start-banner').hidden = game.status !== 'ready' || editing;
+  setText('#score', pad(game.score, 5));
+  setText(
+    '#best',
+    game.sandbox
+      ? 'UNRANKED'
+      : `BEST ${progress[game.level.id]?.score ? pad(progress[game.level.id].score ?? 0, 5) : '—'}`,
+  );
+  const ready = game.status === 'ready' && !editing;
+  $('#start-banner').hidden = !ready;
+  $('.battlefield-shell').classList.toggle('ready', ready);
   $('#pause-label').hidden = !game.paused || game.status !== 'running' || editing;
   const running = game.status === 'running' && !game.paused;
   const pauseLabel = running ? 'Pause' : 'Play';
@@ -214,18 +238,21 @@ function updateHUD() {
     pauseText.textContent = pauseLabel;
     pauseButton.setAttribute('aria-label', pauseLabel);
   }
-  $('#feed-status').textContent = editing
-    ? 'TERRAIN LAB / EDITING'
-    : game.status === 'ready'
-      ? 'AWAITING DEPLOYMENT'
-      : game.status === 'won'
-        ? 'CONVOY EXTRACTED'
-        : game.status === 'lost'
-          ? 'SIGNAL LOST'
-          : game.paused
-            ? 'SIMULATION PAUSED'
-            : 'CONVOY IN TRANSIT';
-  $('#speed span').textContent = `${game.speed || 1}×`;
+  setText(
+    '#feed-status',
+    editing
+      ? 'TERRAIN LAB / EDITING'
+      : game.status === 'ready'
+        ? 'AWAITING DEPLOYMENT'
+        : game.status === 'won'
+          ? 'CONVOY EXTRACTED'
+          : game.status === 'lost'
+            ? 'SIGNAL LOST'
+            : game.paused
+              ? 'SIMULATION PAUSED'
+              : 'CONVOY IN TRANSIT',
+  );
+  setText('#speed span', `${game.speed || 1}×`);
 }
 async function playPause() {
   if (editing) finishEdit();
@@ -400,7 +427,8 @@ canvas.addEventListener('pointerdown', (e) => {
     notify('Deploy the convoy to begin assigning tools.');
     return;
   }
-  const drone = game.droneAt(hover.x, hover.y);
+  const radius = e.pointerType === 'touch' ? Math.max(20, (18 * 1200) / canvas.clientWidth) : 20;
+  const drone = game.droneAt(hover.x, hover.y, radius);
   if (!drone) {
     notify('Click a drone to assign the selected tool.');
     return;
@@ -409,7 +437,9 @@ canvas.addEventListener('pointerdown', (e) => {
     audio.playEffect(selectedTool);
     notify(`${toolInfo.find((t) => t.id === selectedTool)!.name} assigned to drone ${pad(drone.id)}.`);
     updateTools();
-  } else notify('Assignment unavailable. Check your charges or choose another drone.');
+  } else if (selectedTool === 'warp' && game.inventory.warp)
+    notify('Warp needs a clear landing on the same deck.');
+  else notify('Assignment unavailable. Check your charges or choose another drone.');
 });
 canvas.addEventListener('pointerup', () => (drawing = false));
 canvas.addEventListener('pointercancel', () => (drawing = false));
@@ -423,7 +453,7 @@ document.addEventListener('keydown', (e) => {
   if (e.code === 'Space') {
     e.preventDefault();
     void playPause();
-  } else if (/^[1-6]$/.test(e.key)) selectTool(toolInfo[Number(e.key) - 1].id);
+  } else if (/^[1-8]$/.test(e.key)) selectTool(toolInfo[Number(e.key) - 1].id);
   else if (e.key.toLowerCase() === 'r') loadLevel(levelIndex);
   else if (e.key.toLowerCase() === 'm') toggleMusic();
   else if (e.key.toLowerCase() === 'f') $('#speed').click();

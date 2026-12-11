@@ -6,7 +6,7 @@
     <meta name="theme-color" content="#0c111b" />
     <meta
       name="description"
-      content="Guide a convoy of autonomous drones home. Drill, blast and build your way through ten synthwave rescue puzzles."
+      content="Guide a convoy of autonomous drones home. Drill, blast and build your way through fourteen synthwave rescue puzzles."
     />
     <title>Neon Convoy — Every drone counts.</title>
     <link rel="icon" type="image/svg+xml" href="./favicon.svg" />
@@ -28,6 +28,18 @@
       <symbol id="icon-boost">
         <path d="M8 15V6l4-4 4 4v9zM8 9l-4 4v5l4-3m8-6 4 4v5l-4-3M10 18v4m4-4v4" />
       </symbol>
+      <symbol id="icon-ramp"><path d="M2 20h20V5L2 20ZM6 11l9-8m-6 0h6v6M14 20l8-6" /></symbol>
+      <symbol id="icon-warp">
+        <ellipse cx="6" cy="12" rx="4" ry="9" />
+        <ellipse cx="18" cy="12" rx="4" ry="9" />
+        <path d="M6 12h12m-3-3 3 3-3 3" />
+      </symbol>
+      <symbol id="icon-clock">
+        <circle cx="12" cy="13" r="8" />
+        <path d="M10 2h4m-2 7v4l3 2M5 5 3 7m16-2 2 2" />
+      </symbol>
+      <symbol id="icon-drone"><path d="M3 8h18v10H3zM12 8V4m-2 0h4M5 20h3m8 0h3M8 12v2m8-2v2" /></symbol>
+      <symbol id="icon-star"><path d="m12 2 3 6 7 1-5 5 1 7-6-3-6 3 1-7-5-5 7-1z" /></symbol>
       <symbol id="icon-play"><path d="m8 5 11 7-11 7z" /></symbol>
       <symbol id="icon-pause"><path d="M8 5v14M16 5v14" /></symbol>
       <symbol id="icon-reset"><path d="M4 10a8 8 0 1 1 1 8M4 4v6h6" /></symbol>
@@ -49,16 +61,29 @@
     </svg>
     <div id="app">
       <header class="topbar">
-        <a class="brand" href="./" aria-label="Neon Convoy home"
-          ><span class="brand-symbol"
-            ><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#icon-logo"></use></svg></span
-          ><span
-            >NEON<span class="brand-light">CONVOY</span><small>AUTONOMOUS MINDS. HUMAN INSTINCT.</small></span
-          ></a
-        >
+        <div class="brand" aria-label="Neon Convoy"><span>NEON</span>CONVOY</div>
+        <div class="telemetry" aria-label="Mission statistics">
+          <div class="stat">
+            <svg viewBox="0 0 24 24"><use href="#icon-logo"></use></svg>
+            <div>
+              Rescued<strong><b id="saved"></b><em id="rescue-total"></em></strong><small id="target"></small>
+            </div>
+          </div>
+          <div class="stat">
+            <svg viewBox="0 0 24 24"><use href="#icon-drone"></use></svg>
+            <div>Active<strong id="active"></strong><small id="waiting"></small></div>
+          </div>
+          <div class="stat">
+            <svg viewBox="0 0 24 24"><use href="#icon-clock"></use></svg>
+            <div>Time<strong id="timer"></strong></div>
+          </div>
+          <div class="stat">
+            <svg viewBox="0 0 24 24"><use href="#icon-star"></use></svg>
+            <div>Score<strong id="score"></strong><small id="best"></small></div>
+          </div>
+        </div>
         <nav class="top-actions" aria-label="Game options">
-          <span class="system-status"><i></i> SYSTEM ONLINE</span
-          ><button class="icon-button" id="sound" aria-label="Mute music" title="Toggle music (M)">
+          <button class="icon-button" id="sound" aria-label="Mute music" title="Toggle music (M)">
             <svg viewBox="0 0 24 24" aria-hidden="true"><use href="#icon-sound"></use></svg></button
           ><button class="icon-button" id="help" aria-label="How to play" title="How to play">
             <svg viewBox="0 0 24 24" aria-hidden="true"><use href="#icon-help"></use></svg></button
@@ -68,62 +93,24 @@
         </nav>
       </header>
       <main class="layout">
-        <aside class="campaign">
-          <div class="section-eyebrow">THE CAMPAIGN <span>01 — 10</span></div>
-          <h2>A way home.</h2>
-          <p class="campaign-intro">Ten sectors. One mission.<br />Leave no drone behind.</p>
-          <div class="campaign-progress">
-            <span id="campaign-complete">0 / 10 sectors cleared</span><span id="campaign-percent">0%</span>
-            <div class="progress-track"><i id="campaign-fill"></i></div>
-          </div>
-          <nav id="levels" aria-label="Campaign levels"></nav>
-          <div class="sidebar-note">
-            <span class="little-cross">+</span>
-            <p>Small drones.<br /><strong>Big possibilities.</strong></p>
-            <span class="mini-drone">▰<br />◉ ◉</span>
-          </div>
-          <button class="text-button" id="credits">
-            Field notes & credits
-            <svg viewBox="0 0 24 24" aria-hidden="true"><use href="#icon-arrow"></use></svg>
-          </button>
-        </aside>
         <section class="mission" aria-label="Mission control">
-          <div class="mission-heading">
-            <div>
-              <div class="section-eyebrow">
-                <span class="live-dot"></span> OPERATION: HOMECOMING
-                <span class="sector-label" id="sector-label">SECTOR 01</span>
+          <div class="battlefield-shell">
+            <div class="mission-heading">
+              <div class="sector-line">
+                <span id="sector-label"></span>
+                <div id="difficulty">
+                  <span></span>
+                  <div><i></i><i></i><i></i><i></i><i></i></div>
+                </div>
               </div>
               <h1 id="level-name"></h1>
-              <p id="level-subtitle"></p>
-            </div>
-            <div class="difficulty" id="difficulty">
-              <span></span>
-              <div><i></i><i></i><i></i><i></i><i></i></div>
-            </div>
-          </div>
-          <div class="telemetry" aria-label="Mission statistics">
-            <div class="stat">
-              <span>RESCUED</span><strong><b id="saved">00</b><em id="rescue-total">/ 10</em></strong
-              ><small id="target">TARGET 8</small>
-            </div>
-            <div class="stat">
-              <span>IN THE FIELD</span><strong id="active">00</strong
-              ><small id="waiting">10 AWAITING DEPLOYMENT</small>
-            </div>
-            <div class="stat">
-              <span>TIME REMAINING</span><strong id="timer">03:00</strong
-              ><small>MAKE EVERY SECOND COUNT</small>
-            </div>
-            <div class="stat">
-              <span>MISSION SCORE</span><strong id="score">00000</strong
-              ><small id="best">PERSONAL BEST —</small>
-            </div>
-          </div>
-          <div class="battlefield-shell">
-            <div class="field-top">
-              <span><i></i> <b id="feed-status">AWAITING DEPLOYMENT</b></span
-              ><span id="field-coordinates">SECTOR 01 / LIVE FEED</span>
+              <div id="start-banner">
+                <p id="briefing"></p>
+                <button class="primary-button" id="deploy">
+                  <svg viewBox="0 0 24 24" aria-hidden="true"><use href="#icon-play"></use></svg>
+                  Deploy convoy
+                </button>
+              </div>
             </div>
             <canvas
               id="game"
@@ -132,85 +119,68 @@
               tabindex="0"
               aria-label="Drone rescue battlefield. Select a tool, then click or tap a drone to assign it."
             ></canvas>
-            <div class="start-banner" id="start-banner">
-              <div>
-                <span class="eyebrow">YOUR CONVOY IS READY</span><strong>Every drone counts.</strong>
-                <p id="briefing"></p>
-              </div>
-              <button class="primary-button" id="deploy">
-                <svg viewBox="0 0 24 24" aria-hidden="true"><use href="#icon-play"></use></svg> Deploy convoy
-              </button>
-            </div>
             <div id="pause-label" class="pause-label" hidden>
               SIMULATION PAUSED <small>Plan your next move. Tools can still be assigned.</small>
             </div>
             <div id="toast" class="toast" role="status" hidden></div>
-            <div class="field-bottom">
-              <span
-                ><i class="legend-dot mint"></i> DEPLOYMENT <i class="legend-dot coral"></i> EXTRACTION</span
-              ><span>SELECT A TOOL · ASSIGN TO A DRONE</span>
+            <span id="feed-status"></span>
+          </div>
+          <div class="deck">
+            <div class="tools" id="tools"></div>
+            <div class="transport">
+              <div class="transport-left">
+                <button id="pause" class="transport-button" aria-label="Play" title="Play / pause (Space)">
+                  <svg viewBox="0 0 24 24" aria-hidden="true"><use href="#icon-play"></use></svg
+                  ><span>Play</span></button
+                ><button
+                  id="speed"
+                  class="transport-button"
+                  aria-label="Toggle double speed"
+                  title="Toggle speed (F)"
+                >
+                  <b>»</b><span>1×</span></button
+                ><span class="divider"></span
+                ><button
+                  id="restart"
+                  class="transport-button"
+                  aria-label="Restart level"
+                  title="Restart level (R)"
+                >
+                  <svg viewBox="0 0 24 24" aria-hidden="true"><use href="#icon-reset"></use></svg
+                  ><span>Restart</span>
+                </button>
+              </div>
+              <div class="transport-right">
+                <button id="hint" aria-label="Need a hint?">Hint</button
+                ><button id="sandbox" class="transport-button" aria-pressed="false">
+                  <svg viewBox="0 0 24 24" aria-hidden="true"><use href="#icon-edit"></use></svg
+                  ><span>Terrain lab</span>
+                </button>
+              </div>
             </div>
-          </div>
-          <div class="transport">
-            <div class="transport-left">
-              <button id="pause" class="transport-button" aria-label="Play" title="Play / pause (Space)">
-                <svg viewBox="0 0 24 24" aria-hidden="true"><use href="#icon-play"></use></svg
-                ><span>Play</span></button
-              ><button
-                id="speed"
-                class="transport-button"
-                aria-label="Toggle double speed"
-                title="Toggle speed (F)"
-              >
-                <b>»</b><span>1×</span></button
-              ><span class="divider"></span
-              ><button
-                id="restart"
-                class="transport-button"
-                aria-label="Restart level"
-                title="Restart level (R)"
-              >
-                <svg viewBox="0 0 24 24" aria-hidden="true"><use href="#icon-reset"></use></svg
-                ><span>Restart</span>
-              </button>
+            <div id="editor" class="editor" hidden>
+              <strong>TERRAIN LAB</strong><span>Practice freely. Edited runs do not set records.</span
+              ><button data-brush="erase" aria-pressed="true">Erase</button
+              ><button data-brush="build" aria-pressed="false">Build</button
+              ><label
+                >Brush
+                <input
+                  id="brush-size"
+                  type="range"
+                  min="8"
+                  max="48"
+                  value="24"
+                  aria-label="Terrain brush size" /></label
+              ><button id="finish-edit">Done editing</button>
             </div>
-            <div class="transport-right">
-              <button id="hint" class="text-button">Need a hint?</button
-              ><button id="sandbox" class="transport-button" aria-pressed="false">
-                <svg viewBox="0 0 24 24" aria-hidden="true"><use href="#icon-edit"></use></svg
-                ><span>Terrain lab</span>
-              </button>
-            </div>
+            <div class="tool-tip"><p id="tool-description"></p></div>
           </div>
-          <div id="editor" class="editor" hidden>
-            <strong>TERRAIN LAB</strong><span>Practice freely. Edited runs do not set records.</span
-            ><button data-brush="erase" aria-pressed="true">Erase</button
-            ><button data-brush="build" aria-pressed="false">Build</button
-            ><label
-              >Brush
-              <input
-                id="brush-size"
-                type="range"
-                min="8"
-                max="48"
-                value="24"
-                aria-label="Terrain brush size" /></label
-            ><button id="finish-edit">Done editing</button>
-          </div>
-          <div class="tool-heading">
-            <h2>Give them a purpose.</h2>
-            <span>SELECT <kbd>1</kbd>–<kbd>6</kbd> · CLICK A DRONE TO ASSIGN</span>
-          </div>
-          <div class="tools" id="tools"></div>
-          <div class="tool-tip">
-            <span class="tip-mark">↳</span>
-            <p id="tool-description"></p>
-            <span class="selected-label">SELECTED TOOL</span>
-          </div>
-          <footer class="mission-footer">
-            <span>BUILT TO WANDER. WIRED TO SURVIVE.</span
-            ><span><i></i> LOCAL SAVE ENABLED <b>NC / 1.0</b></span>
-          </footer>
+          <nav class="campaign" aria-label="Campaign levels">
+            <strong>Sectors</strong>
+            <div id="levels"></div>
+            <span id="campaign-complete"></span>
+            <button id="credits">Credits</button>
+          </nav>
         </section>
       </main>
       <dialog id="modal">
@@ -222,9 +192,7 @@
     </div>
     <template id="level-card-template">
       <button class="level-card">
-        <span class="level-number"></span
-        ><span class="level-card-title"><strong></strong><small></small></span
-        ><span class="level-status"></span>
+        <span class="level-number"></span>
       </button>
     </template>
     <template id="tool-template">
@@ -232,7 +200,7 @@
         <span class="tool-key"></span><span class="tool-count">0</span
         ><span class="tool-icon"
           ><svg viewBox="0 0 24 24" aria-hidden="true"><use></use></svg></span
-        ><strong></strong><small></small>
+        ><strong></strong>
       </button>
     </template>
     <template id="hint-template">
@@ -256,7 +224,7 @@
         </li>
         <li>
           <strong>Select a tool. Click a drone.</strong> Each assignment uses one charge. Laser and drill
-          reshape rock; bridges build a route.
+          reshape rock. Bridges span gaps, ramps climb ledges and warp gates skip barriers.
         </li>
         <li>
           <strong>Pause and plan.</strong> Space pauses; you can still assign tools. Blockers redirect
@@ -268,7 +236,7 @@
         </li>
       </ol>
       <div class="shortcuts">
-        <span><kbd>1–6</kbd> Select tool</span><span><kbd>Space</kbd> Pause</span
+        <span><kbd>1–8</kbd> Select tool</span><span><kbd>Space</kbd> Pause</span
         ><span><kbd>F</kbd> 2× speed</span><span><kbd>R</kbd> Restart</span><span><kbd>M</kbd> Music</span>
       </div>
       <p class="muted-copy">
@@ -285,7 +253,8 @@
       /></label>
       <button class="secondary-button" id="settings-sound"></button>
       <p class="muted-copy">
-        Progress saves automatically in this browser. All ten sectors are available from the campaign list.
+        Progress saves automatically in this browser. All fourteen sectors are available from the campaign
+        list.
       </p>
     </template>
     <template id="credits-template">
