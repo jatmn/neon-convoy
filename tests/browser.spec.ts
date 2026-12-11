@@ -37,6 +37,19 @@ test('campaign loads fourteen sectors and wraps after the final rescue', async (
   expect(battlefield.height).toBeGreaterThan(0);
   expect(battlefield.lit).toBeGreaterThan(100);
 
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  const stable = await page.locator('#game').evaluate(async (canvas: HTMLCanvasElement) => {
+    const ctx = canvas.getContext('2d')!;
+    const nextFrame = async () => {
+      await new Promise<void>((resolve) => requestAnimationFrame(() => resolve()));
+      return ctx.getImageData(0, 0, canvas.width, canvas.height).data;
+    };
+    const before = await nextFrame();
+    const after = await nextFrame();
+    return before.every((value, index) => value === after[index]);
+  });
+  expect(stable).toBe(true);
+
   await page.locator('#levels button').last().click();
   await expect(page.getByRole('heading', { name: 'Event Horizon' })).toBeVisible();
   await expect(page.locator('#timer')).not.toHaveText(firstTimer!);
