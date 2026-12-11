@@ -1,17 +1,10 @@
 import type { Page } from '@playwright/test';
 import { test, expect } from './browser-fixtures.ts';
 
-test.beforeEach(async ({ page }) => {
-  // The game controls work with fallback fonts and do not need the external stylesheet.
-  await page.route('https://fonts.googleapis.com/**', (route) => route.abort());
-});
-
 async function clickWorld(page: Page, x: number, y: number) {
-  const canvas = page.locator('#game');
-  await canvas.scrollIntoViewIfNeeded();
-  const box = await canvas.boundingBox();
+  const box = await page.locator('#game').boundingBox();
   if (!box) throw new Error('Battlefield has no bounding box');
-  await canvas.click({ position: { x: (x / 1200) * box.width, y: (y / 600) * box.height } });
+  await page.mouse.click(box.x + (x / 1200) * box.width, box.y + (y / 600) * box.height);
 }
 
 test('campaign loads fourteen sectors and wraps after the final rescue', async ({ page }) => {
@@ -42,11 +35,13 @@ test('campaign loads fourteen sectors and wraps after the final rescue', async (
     const ctx = canvas.getContext('2d')!;
     const nextFrame = async () => {
       await new Promise<void>((resolve) => requestAnimationFrame(() => resolve()));
-      return ctx.getImageData(0, 0, canvas.width, canvas.height).data;
+      const pixels = ctx.getImageData(0, 0, canvas.width, canvas.height);
+      return new Uint32Array(pixels.data.buffer);
     };
     const before = await nextFrame();
     const after = await nextFrame();
-    return before.every((value, index) => value === after[index]);
+    for (let i = 0; i < before.length; i++) if (before[i] !== after[i]) return false;
+    return true;
   });
   expect(stable).toBe(true);
 
