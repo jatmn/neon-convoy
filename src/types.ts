@@ -1,4 +1,4 @@
-export type Tool = 'laser' | 'drill' | 'missile' | 'bridge' | 'block' | 'boost';
+export type Tool = 'laser' | 'drill' | 'missile' | 'bridge' | 'block' | 'boost' | 'ramp' | 'warp';
 export type GameStatus = 'ready' | 'running' | 'won' | 'lost';
 export interface Point {
   x: number;
@@ -31,7 +31,7 @@ export interface Level {
 export interface Drone extends Point {
   id: number;
   dir: number;
-  state: Exclude<Tool, 'boost'> | 'walk' | 'fall' | 'saved' | 'dead';
+  state: Exclude<Tool, 'boost' | 'warp'> | 'walk' | 'fall' | 'saved' | 'dead';
   anim: number;
   vy: number;
   fallDistance: number;

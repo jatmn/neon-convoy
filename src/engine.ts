@@ -1,4 +1,14 @@
-import type { Drone, Effect, GameStatus, Level, Particle, Projectile, TerrainRect, Tool } from './types.ts';
+import type {
+  Drone,
+  Effect,
+  GameStatus,
+  Level,
+  Point,
+  Particle,
+  Projectile,
+  TerrainRect,
+  Tool,
+} from './types.ts';
 
 export const WORLD_WIDTH = 1200;
 export const WORLD_HEIGHT = 600;
@@ -8,7 +18,8 @@ const WALK_SPEED = 38;
 const GRAVITY = 500;
 const MAX_SAFE_FALL = 110;
 const SPAWN_INTERVAL = 1.3;
-const TOOL_NAMES: Tool[] = ['laser', 'drill', 'missile', 'bridge', 'block', 'boost'];
+const TOOL_NAMES: Tool[] = ['laser', 'drill', 'missile', 'bridge', 'block', 'boost', 'ramp', 'warp'];
+export const WARP_RANGE = 260;
 
 export class Terrain {
   cellSize: number;
@@ -84,6 +95,7 @@ export class Game {
   // reset() initializes these fields both at construction and on restart.
   terrain!: Terrain;
   drones!: Drone[];
+  warps!: (Point & { dir: number })[];
   particles!: Particle[];
   projectiles!: Projectile[];
   effects!: Effect[];
@@ -109,6 +121,7 @@ export class Game {
     this.terrain = new Terrain(this.level.terrain);
     this.drones = [];
     this.particles = [];
+    this.warps = [];
     this.projectiles = [];
     this.effects = [];
     this.elapsed = 0;
@@ -147,18 +160,28 @@ export class Game {
     return this.paused;
   }
 
-  droneAt(x: number, y: number) {
+  droneAt(x: number, y: number, radius = 20) {
     let nearest: Drone | null = null;
     let distance = Infinity;
     for (const drone of this.drones) {
       if (!drone.alive) continue;
       const d = Math.hypot(drone.x - x, drone.y - 9 - y);
-      if (d < 20 && d < distance) {
+      if (d < radius && d < distance) {
         nearest = drone;
         distance = d;
       }
     }
     return nearest;
+  }
+
+  canWarp(drone: Drone) {
+    const x = drone.x + drone.dir * WARP_RANGE;
+    if (x < 10 || x >= WORLD_WIDTH - 10 || !this.terrain.solid(drone.x, drone.y + 2)) return false;
+    for (const offset of [-8, 0, 8]) {
+      if (!this.terrain.solid(x + offset, drone.y + 2)) return false;
+      for (let h = 2; h < 22; h += CELL_SIZE) if (this.terrain.solid(x + offset, drone.y - h)) return false;
+    }
+    return true;
   }
 
   assign(droneId: number, tool: Tool) {
@@ -170,8 +193,14 @@ export class Game {
     }
     if (tool === 'boost' && drone.boosted) return false;
     if ((this.inventory[tool] ?? 0) <= 0) return false;
+    if (tool === 'warp' && !this.canWarp(drone)) return false;
     if (drone.state === 'block') drone.state = 'walk';
     this.inventory[tool]--;
+    if (tool === 'warp') {
+      this.warps.push({ x: drone.x, y: drone.y, dir: drone.dir });
+      drone.state = 'walk';
+      return true;
+    }
     if (tool === 'boost') {
       drone.boosted = true;
       this._effect(drone.x, drone.y - 12, 20, 'boost', 0.45);
@@ -334,13 +363,21 @@ export class Game {
       this.terrain.fill(d.actionStartX! - 44, d.actionStartY! + 1, 88, 36, 0);
       if (d.y - d.actionStartY! > 36 || d.actionTime > 2.4) d.state = 'walk';
     }
-    if (d.state === 'bridge') {
+    for (const gate of this.warps) {
+      if (gate.dir === d.dir && Math.abs(gate.x - d.x) < 1 && Math.abs(gate.y - d.y) < 4) {
+        this._effect(d.x, d.y - 12, 24, 'warp', 0.36);
+        d.x = gate.x + gate.dir * WARP_RANGE;
+        this._effect(d.x, d.y - 12, 24, 'warp', 0.36);
+      }
+    }
+    if (d.state === 'bridge' || d.state === 'ramp') {
       d.actionTime += dt;
       const front = d.x + d.dir * 18;
       const distance = Math.abs(d.x - d.actionStartX!);
-      const treadTop = d.actionStartY! - Math.min(20, Math.floor(distance / 30) * 4);
+      const ramp = d.state === 'ramp';
+      const treadTop = d.actionStartY! - Math.min(ramp ? 96 : 20, Math.floor(distance / (ramp ? 8 : 30)) * 4);
       this.terrain.fill(front - 8, treadTop, 20, d.actionStartY! + 5 - treadTop, 3);
-      if (Math.abs(d.x - d.actionStartX!) > 180) d.state = 'walk';
+      if (distance > (ramp ? 320 : 180)) d.state = 'walk';
     }
 
     if (d.state === 'drill') {

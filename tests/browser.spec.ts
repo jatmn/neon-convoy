@@ -14,7 +14,7 @@ async function clickWorld(page: Page, x: number, y: number) {
   await canvas.click({ position: { x: (x / 1200) * box.width, y: (y / 600) * box.height } });
 }
 
-test('campaign loads ten playable sectors with a rendered battlefield', async ({ page }) => {
+test('campaign loads fourteen sectors and wraps after the final rescue', async ({ page }) => {
   const errors: string[] = [];
   page.on('pageerror', (error) => errors.push(error.message));
   await page.goto('/');
@@ -22,8 +22,10 @@ test('campaign loads ten playable sectors with a rendered battlefield', async ({
   await expect(page.getByRole('heading', { name: 'First Light' })).toBeVisible();
   const firstTimer = await page.locator('#timer').textContent();
   expect(firstTimer).toMatch(/^\d{2}:\d{2}$/);
-  await expect(page.locator('#levels button')).toHaveCount(10);
+  await expect(page.locator('#levels button')).toHaveCount(14);
   await expect(page.locator('#start-banner')).toBeVisible();
+  await expect(page.locator('#tools')).toBeInViewport({ ratio: 1 });
+  await expect(page.locator('#game')).toBeInViewport({ ratio: 1 });
   const battlefield = await page.locator('#game').evaluate((canvas: HTMLCanvasElement) => {
     const { width, height } = canvas;
     const data = canvas.getContext('2d')!.getImageData(0, 0, width, height).data;
@@ -36,9 +38,41 @@ test('campaign loads ten playable sectors with a rendered battlefield', async ({
   expect(battlefield.lit).toBeGreaterThan(100);
 
   await page.locator('#levels button').last().click();
-  await expect(page.getByRole('heading', { name: 'Neon Convoy' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Event Horizon' })).toBeVisible();
   await expect(page.locator('#timer')).not.toHaveText(firstTimer!);
   await expect(page.locator('#rescue-total')).toContainText('/');
+  await page.keyboard.press('8');
+  await expect(page.locator('[data-tool="warp"]')).toHaveAttribute('aria-pressed', 'true');
+  await page.locator('[data-tool="ramp"]').click();
+  await expect(page.locator('#tool-description')).toContainText('Ramp');
+  // Continue from the last sector to exercise both new tools and the campaign wrap.
+  await page.locator('#deploy').click();
+  await page.locator('#pause').click();
+
+  async function assignAt(tool: string, key: string, x: number) {
+    const drone = await page.evaluate((target) => {
+      const game = window.__NEON_CONVOY__.game;
+      game.paused = false;
+      while (game.status === 'running' && game.drones[0].x < target) game.update(1 / 60);
+      game.paused = true;
+      return game.drones[0];
+    }, x);
+    await page.keyboard.press(key);
+    await clickWorld(page, drone.x, drone.y - 9);
+    await expect(page.locator(`#count-${tool}`)).toHaveText('0');
+  }
+  await assignAt('drill', '2', 195);
+  await assignAt('warp', '8', 350);
+  await assignAt('ramp', '7', 640);
+  await assignAt('missile', '3', 930);
+  await page.evaluate(() => {
+    const game = window.__NEON_CONVOY__.game;
+    game.paused = false;
+    while (game.status === 'running') game.update(1 / 60);
+  });
+  await expect(page.locator('#result-saved')).toHaveText('18/18');
+  await page.getByRole('button', { name: 'Back to sector 01' }).click();
+  await expect(page.getByRole('heading', { name: 'First Light' })).toBeVisible();
   expect(errors).toEqual([]);
 });
 
@@ -171,7 +205,7 @@ test('a successful rescue saves progress and opens the next sector', async ({ pa
   expect(outcome.score).toBeGreaterThan(0);
   await expect(page.getByRole('dialog')).toBeVisible();
   await expect(page.getByRole('heading', { name: 'Convoy extracted.' })).toBeVisible();
-  await expect(page.locator('#campaign-complete')).toContainText('1 / 10');
+  await expect(page.locator('#campaign-complete')).toContainText('1 / 14');
   expect(
     await page.evaluate(
       () => JSON.parse(localStorage.getItem('neon-convoy-progress') || '{}')['1'].completed,

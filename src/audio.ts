@@ -69,6 +69,34 @@ const SONGS = [
     melody: [0, 7, 12, 15, 19, 15, 12, 7],
     bass: [0, 7, 8, 15, 10, 17, 7, 12],
   },
+  {
+    root: 41,
+    bpm: 112,
+    progression: [0, 3, 10, 8],
+    melody: [0, 3, 7, 10, 15, 12, 10, 7],
+    bass: [0, 7, 12, 7, 0, 3, 7, 10],
+  },
+  {
+    root: 34,
+    bpm: 118,
+    progression: [0, 7, 5, 10],
+    melody: [12, 7, 3, 7, 15, 10, 5, 10],
+    bass: [0, 0, 12, 7, 3, 5, 3, 7],
+  },
+  {
+    root: 38,
+    bpm: 126,
+    progression: [0, 10, 3, 5],
+    melody: [7, 10, 12, 19, 17, 15, 12, 10],
+    bass: [0, 12, 7, 3, 0, 10, 5, 7],
+  },
+  {
+    root: 36,
+    bpm: 134,
+    progression: [0, 5, 8, 10],
+    melody: [0, 7, 12, 19, 15, 19, 22, 19],
+    bass: [0, 7, 0, 12, 3, 10, 7, 12],
+  },
 ];
 
 function frequency(note: number) {
@@ -375,7 +403,7 @@ export class AudioEngine {
           release: 0.12,
         });
       });
-    } else if (effect.includes('bridge') || effect.includes('build')) {
+    } else if (effect.includes('ramp') || effect.includes('bridge') || effect.includes('build')) {
       [0, 7, 12].forEach((n, i) => {
         this.tone('sine', frequency(67 + n), now + i * 0.04, 0.12, 0.1, this.effects, { release: 0.06 });
       });
@@ -383,7 +411,7 @@ export class AudioEngine {
       [0, 7, 12].forEach((n, i) => {
         this.tone('triangle', frequency(60 + n), now + i * 0.08, 0.22, 0.1, this.effects, { release: 0.12 });
       });
-    } else if (effect.includes('boost')) {
+    } else if (effect.includes('boost') || effect.includes('warp')) {
       const o = this.tone('sawtooth', 160, now, 0.17, 0.13, this.effects, { release: 0.04, cutoff: 1900 });
       o.frequency.exponentialRampToValueAtTime(610, now + 0.16);
     } else {

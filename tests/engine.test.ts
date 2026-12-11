@@ -14,7 +14,7 @@ function playSolution(level: Level) {
       if (level.solution.boostAll && !drone.boosted) {
         assert.equal(game.assign(drone.id, 'boost'), true, `${level.name}: boost assignment`);
       }
-      for (const tool of ['laser', 'drill', 'bridge', 'missile', 'block'] as const) {
+      for (const tool of ['laser', 'drill', 'bridge', 'missile', 'block', 'ramp', 'warp'] as const) {
         const at = level.solution[`${tool}At`];
         if (at !== undefined && !assigned.has(tool) && drone.x >= at && drone.dir > 0) {
           assert.equal(game.assign(drone.id, tool), true, `${level.name}: ${tool} assignment`);
@@ -27,19 +27,19 @@ function playSolution(level: Level) {
   return { game, assigned };
 }
 
-void test('ten progressively equipped levels have valid goals and deterministic solutions', () => {
-  assert.equal(LEVELS.length, 10);
+void test('fourteen progressively equipped levels have valid goals and deterministic solutions', () => {
+  assert.equal(LEVELS.length, 14);
   assert.deepEqual(
     LEVELS.map((level) => level.id),
-    [1, 2, 3, 4, 5, 6, 7, 8, 9, 10],
+    [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14],
   );
   assert.deepEqual(
     LEVELS.map((level) => level.total),
-    [8, 9, 10, 10, 10, 11, 12, 13, 14, 16],
+    [8, 9, 10, 10, 10, 11, 12, 13, 14, 16, 12, 12, 15, 18],
   );
   assert.deepEqual(
     LEVELS.map((level) => level.required),
-    [6, 8, 9, 9, 9, 10, 11, 12, 13, 14],
+    [6, 8, 9, 9, 9, 10, 11, 12, 13, 14, 11, 11, 13, 16],
   );
   for (const level of LEVELS) {
     assert.ok(level.required > 0 && level.required <= level.total, level.name);
@@ -156,7 +156,7 @@ void test('steel survives laser and missile damage', () => {
       { x: 0, y: 500, w: 1200, h: 100, type: 1 },
       { x: 400, y: 450, w: 32, h: 50, type: 2 },
     ],
-    tools: { laser: 1, drill: 0, missile: 1, bridge: 0, block: 0, boost: 0 },
+    tools: { ...LEVELS[0].tools, missile: 1 },
   };
   const game = new Game(level);
   game.start();
@@ -230,4 +230,21 @@ void test('blocker can be released without spending another block', () => {
   assert.equal(game.assign(1, 'block'), true);
   assert.equal(game.drones[0].state, 'walk');
   assert.equal(game.inventory.block, 0);
+});
+
+void test('warp rejects a buried landing, carries followers through steel and clears on reset', () => {
+  const game = new Game(LEVELS[11]);
+  game.start();
+  while (game.status === 'running' && game.drones[0].x < 250) game.update(1 / 60);
+  game.togglePause();
+  assert.equal(game.assign(1, 'warp'), false);
+  assert.equal(game.inventory.warp, 1);
+  game.togglePause();
+  while (game.status === 'running' && game.drones[0].x < 425) game.update(1 / 60);
+  assert.equal(game.assign(1, 'warp'), true);
+  for (let i = 0; i < 100; i++) game.update(1 / 60);
+  assert.ok(game.drones[1].x > 636);
+  assert.equal(game.terrain.get(520, 480), 2);
+  game.reset();
+  assert.equal(game.warps.length, 0);
 });
