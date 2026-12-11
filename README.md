@@ -15,43 +15,49 @@ A complete browser rescue-puzzle game inspired by the terrain and crowd-manageme
 2. Open **[play.html](play.html)** in a current Chrome, Edge, Firefox, or Safari browser.
 3. Choose **Deploy convoy**. Select a tool, then click or tap a drone.
 
-`play.html` is a self-contained build. Gameplay, sprites, and music run locally without a server or external media. Optional Google Fonts improve the typography when online; system fonts work offline. The browser enables audio after your first interaction. Progress is saved in browser storage when available; private browsing and local-file storage rules can affect persistence.
+`play.html` is a self-contained build. Gameplay, sprites, and music run locally without a server or external media. The game uses system fonts and draws its graphics locally. The browser enables audio after your first interaction. Progress is saved in browser storage when available; private browsing and local-file storage rules can affect persistence.
 
-![Neon Convoy mission control](docs/screenshots/desktop.png)
+![Neon Convoy arcade controls](docs/screenshots/desktop.png)
 
 ## Your toolkit
 
-| Key | Tool    | Use                                                                                        |
-| --- | ------- | ------------------------------------------------------------------------------------------ |
-| 1   | Laser   | Cut a horizontal tunnel through rock ahead.                                                |
-| 2   | Drill   | Open a shaft through the ground beneath a drone.                                           |
-| 3   | Missile | Fire a projectile that blasts away an obstacle.                                            |
-| 4   | Bridge  | Build a rising staircase across a gap. Start before the edge.                              |
-| 5   | Blocker | Stop a drone and reverse approaching traffic. Assign Blocker again to release it for free. |
-| 6   | Jets    | Give a drone permanent protection against long falls.                                      |
+| Key | Tool    | Use                                                                                                 |
+| --- | ------- | --------------------------------------------------------------------------------------------------- |
+| 1   | Laser   | Cut a horizontal tunnel through rock ahead.                                                         |
+| 2   | Drill   | Open a shaft through the ground beneath a drone.                                                    |
+| 3   | Missile | Fire a projectile that blasts away an obstacle.                                                     |
+| 4   | Bridge  | Build a rising staircase across a gap. Start before the edge.                                       |
+| 5   | Blocker | Stop a drone and reverse approaching traffic. Assign Blocker again to release it for free.          |
+| 6   | Jets    | Give a drone permanent protection against long falls.                                               |
+| 7   | Ramp    | Build a steep shared climb to a higher deck. Leave about a quarter of the screen for the climb.     |
+| 8   | Warp    | Place a one-way pair of gates 260 pixels apart on the same deck. A blocked landing costs no charge. |
 
 Drones drive on their own, turn at walls, and fall off ledges. Tool charges are shared and limited. Violet rock can be removed; striped steel survives destruction. Orange conduits are fatal. Select a tool before clicking a drone. You can assign while paused.
 
 - **Space:** play/pause. **F:** toggle 2× speed. **R:** restart. **M:** mute/unmute.
-- **Need a hint?** gives each sector's tactical guidance.
+- **Hint** gives each sector's tactical guidance.
 - **Terrain lab** lets you paint and erase terrain with an adjustable brush, even before deployment. Edited runs are practice runs and do not set campaign records. Restart restores the original terrain.
 - Each sector has a rescue target, countdown, score, and personal best. Rescue enough drones to complete it; time left and unused tools contribute to the score.
-- All ten sectors are available from the campaign list. Completion and personal bests save automatically. Small screens get a horizontally scrolling sector selector and touch controls.
+- All fourteen sectors are available from the numbered sector strip. The highlighted number marks the current sector. Completion and personal bests save automatically. Small screens get a horizontally scrolling sector selector and touch controls.
 
 ## Campaign
 
-| Sector | Name             | Focus                                              |
-| ------ | ---------------- | -------------------------------------------------- |
-| 01     | First Light      | Learn laser cutting and shared routes.             |
-| 02     | Skybridge        | Construct a crossing over a dangerous gap.         |
-| 03     | Undercurrent     | Drill to the lower route.                          |
-| 04     | Fire in the Hole | Clear a gate with a missile.                       |
-| 05     | Turnabout        | Redirect the convoy with a blocker.                |
-| 06     | Freefall         | Equip landing jets before the drop.                |
-| 07     | Crossed Signals  | Combine cutting and construction.                  |
-| 08     | The Iron Vein    | Route under steel and clear the lower lane.        |
-| 09     | Deep Circuit     | Combine jets, drilling, and construction.          |
-| 10     | Neon Convoy      | Coordinate laser, bridge, and missile assignments. |
+| Sector | Name             | Focus                                                     |
+| ------ | ---------------- | --------------------------------------------------------- |
+| 01     | First Light      | Learn laser cutting and shared routes.                    |
+| 02     | Skybridge        | Construct a crossing over a dangerous gap.                |
+| 03     | Undercurrent     | Drill to the lower route.                                 |
+| 04     | Fire in the Hole | Clear a gate with a missile.                              |
+| 05     | Turnabout        | Redirect the convoy with a blocker.                       |
+| 06     | Freefall         | Equip landing jets before the drop.                       |
+| 07     | Crossed Signals  | Combine cutting and construction.                         |
+| 08     | The Iron Vein    | Route under steel and clear the lower lane.               |
+| 09     | Deep Circuit     | Combine jets, drilling, and construction.                 |
+| 10     | Neon Convoy      | Coordinate laser, bridge, and missile assignments.        |
+| 11     | High Rise        | Use a ramp to reach an elevated exit.                     |
+| 12     | Phase Shift      | Warp the fleet past a steel barrier.                      |
+| 13     | Cloud Break      | Cut through rock, climb a deck and bridge a gap.          |
+| 14     | Event Horizon    | Drill down, warp through steel, climb and clear the gate. |
 
 Every level has a distinct original looping synthwave arrangement, synthesized in real time with bass, arpeggios, pads, and drums. The drone art is an original generated sprite sheet with nine animation states and four frames per state. No original Lemmings assets, music, or levels are included.
 
@@ -99,7 +105,7 @@ bun --bun playwright install --only-shell chromium
 bun run verify
 ```
 
-Simulation tests verify scripted solutions for all ten levels, persistent terrain edits, tool charges, steel resistance, safe-fall jets, scoring, pause/reset, loss conditions, and blocker release. Browser tests cover desktop and mobile controls, canvas rendering, tool assignment, terrain painting, dialogs, campaign navigation, audio state, and progress persistence. Strict TypeScript checking covers source, tests, scripts, and configuration. Distribution tests exercise the built site and offline standalone file on both viewport profiles. `bun run verify` runs `bun fmt --check`, native type-aware Bun lint, `bun run lint` (Landmines test lint), `bun check`, `bun test`, `bun run build`, `bun run test:browser`, and `bun run test:distribution`.
+Simulation tests verify scripted solutions for all fourteen levels, persistent terrain edits, tool charges, steel resistance, safe-fall jets, scoring, pause/reset, loss conditions, and blocker release. Browser tests cover desktop and mobile controls, canvas rendering, tool assignment, terrain painting, dialogs, campaign navigation, audio state, and progress persistence. Strict TypeScript checking covers source, tests, scripts, and configuration. Distribution tests exercise the built site and offline standalone file on both viewport profiles. `bun run verify` runs `bun fmt --check`, native type-aware Bun lint, `bun run lint` (Landmines test lint), `bun check`, `bun test`, `bun run build`, `bun run test:browser`, and `bun run test:distribution`.
 
 Run `bun fmt` to format tracked source and documentation. Generated `play.html` is checked against a fresh build.
 
@@ -140,9 +146,9 @@ Require the stable **Game checks** status for `main`. In a public organization r
 ## Project layout
 
 - `src/engine.ts`: fixed-step simulation, collision, terrain cells, tool behavior, particles, and scoring.
-- `src/levels.ts`: ten sector layouts, inventories, briefings, hints, and scripted validation strategies.
+- `src/levels.ts`: fourteen sector layouts, inventories, briefings, hints, and scripted validation strategies.
 - `src/renderer.ts`: Canvas scene, terrain rendering, sprite sheet, and effects.
-- `src/audio.ts`: ten original Web Audio arrangements and sound effects.
+- `src/audio.ts`: fourteen original Web Audio arrangements and sound effects.
 - `src/main.ts` / `src/style.css`: mission control, responsive controls, terrain lab, dialogs, and persistence.
 - `tests/`: simulation and desktop/mobile integration coverage.
 - `scripts/standalone.ts`: packages the Vite output as a single playable HTML file.
@@ -162,6 +168,6 @@ Neon Convoy is source available under the [PolyForm Noncommercial License 1.0.0]
 
 The license has no change date or automatic conversion to commercial permissions. Commercial use outside the permissions granted by this license requires separate permission from [jatmn](https://github.com/jatmn). This is a noncommercial software license, so the project is not open source under the OSI definition.
 
-The license covers this project's original code and game content. Third-party dependencies and optional Google Fonts retain their own licenses. Both the built website and standalone `play.html` include the project license and required notice in their HTML source.
+The license covers this project's original code and game content. Third-party dependencies retain their own licenses. Both the built website and standalone `play.html` include the project license and required notice in their HTML source.
 
 Required Notice: Copyright 2026 jatmn (https://github.com/jatmn)
