@@ -57,14 +57,14 @@ Every level has a distinct original looping synthwave arrangement, synthesized i
 
 ## Develop
 
-Use npm to install the Bun canary pinned in [`package.json`](package.json).
+Install the [Bun release](https://bun.com/docs/installation) pinned in [`package.json`](package.json).
 
 ```sh
-npm install --global bun@1.4.5-canary.20261120.1
+npm install --global --allow-scripts=bun bun@1.5.0
 bun --revision
 ```
 
-The expected revision is `1.4.6-canary.1+7bb427f3b`. Then install the project
+The expected revision is `1.5.0+9749a871a`. Then install the project
 dependencies and start the dev server.
 
 ```sh
@@ -72,7 +72,7 @@ bun install --frozen-lockfile
 bun run dev
 ```
 
-Open the URL Vite prints. To build:
+Open the URL Bun prints. To build:
 
 ```sh
 bun run build
@@ -107,7 +107,7 @@ Git can leave CRLF line endings in files an update leaves untouched. If the form
 
 Use `bun lint --no-script --config .oxlintrc.native.json --type-aware --all --max-warnings 0` to run the native correctness, suspicious code, performance, and nursery rules. Deployment and the browser test for stable Play/Pause controls intentionally sequence operations. The configuration preserves CSS imports, typed DOM access, and defensive conversions.
 
-Bun uses its TypeScript 7 checker and runs the scripts and isolated, randomized unit tests. Vite builds the browser code. Use explicit `.ts` imports and erasable TypeScript syntax. Browser bundles and the generated `play.html` still contain JavaScript.
+Bun checks types against TypeScript 7.1, runs the scripts and randomized, isolated tests, and bundles the browser code. Use explicit `.ts` imports and erasable TypeScript syntax. Browser bundles and the generated `play.html` still contain JavaScript.
 
 If Chromium is already installed outside Playwright's expected location, set `PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH` to its executable before running browser tests.
 
@@ -121,7 +121,7 @@ Format and owner-command authorization run in both full and selected modes. In t
 | ---------------------------------------------------------- | ------------------------------------------------- |
 | Documentation or screenshots                               | Routing                                           |
 | TypeScript simulation dependencies and shared game types   | Types, simulation, browser controls, distribution |
-| UI, renderer, audio, or Vite config                        | Types, browser controls, distribution             |
+| UI, renderer, audio, or development server                 | Types, browser controls, distribution             |
 | CSS, entry HTML, favicon, Git attributes, or public assets | Browser controls, distribution                    |
 | Simulation test                                            | Types and simulation                              |
 | Browser test                                               | Types and browser controls                        |
@@ -145,7 +145,8 @@ Require the stable **Game checks** status for `main`. In a public organization r
 - `src/audio.ts`: ten original Web Audio arrangements and sound effects.
 - `src/main.ts` / `src/style.css`: mission control, responsive controls, terrain lab, dialogs, and persistence.
 - `tests/`: simulation and desktop/mobile integration coverage.
-- `scripts/standalone.ts`: packages the Vite output as a single playable HTML file.
+- `scripts/standalone.ts`: builds the static site and packages it as a single playable HTML file.
+- `scripts/serve.ts` serves the game with hot reloading during development and serves the built site for preview.
 
 ## Contributing
 

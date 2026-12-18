@@ -26,9 +26,9 @@ export function gameServer(script: 'dev' | 'preview', port: number) {
   return {
     baseURL,
     webServer: {
-      command: `bun run ${script} --host 127.0.0.1 --port ${isolatedServers ? 0 : port} --strictPort`,
+      command: `bun run ${script} --host 127.0.0.1 --port ${isolatedServers ? 0 : port}`,
       url: baseURL,
-      // Vite reports the kernel-assigned listener before Playwright starts the test workers.
+      // Bun reports the kernel-assigned listener before Playwright starts the test workers.
       wait: isolatedServers
         ? { stdout: /(?<PLAYWRIGHT_TEST_BASE_URL>http:\/\/127\.0\.0\.1:\d+)\// }
         : undefined,

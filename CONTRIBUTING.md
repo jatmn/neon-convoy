@@ -54,7 +54,7 @@ changes, or external services before implementing them.
 ## Technical Direction
 
 Use TypeScript for game code, tests, and repository scripts, with the existing
-HTML, CSS, Canvas, Web Audio, Bun, Vite, and Playwright setup. Keep explicit
+HTML, CSS, Canvas, Web Audio, Bun, and Playwright setup. Keep explicit
 `.ts` imports and erasable TypeScript syntax as described in the README.
 
 Do not introduce a new implementation language, runtime, build system, or
@@ -87,7 +87,7 @@ Every PR should:
   committed files and shared evidence.
 
 Follow the [development setup](README.md#develop) to install the pinned Bun
-canary, verify its revision, and install project dependencies.
+release, verify its revision, and install project dependencies.
 
 Install [hk](https://hk.jdx.dev/) 2.13.0 and Pkl, then run
 `git config --local core.hooksPath .githooks` in the checkout to enable the repository's hooks.
