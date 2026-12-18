@@ -1,4 +1,5 @@
 import { file, Glob, serve } from 'bun';
+import { existsSync } from 'node:fs';
 import { parseArgs } from 'node:util';
 import index from '../index.html';
 
@@ -13,11 +14,11 @@ const { values } = parseArgs({
 
 function previewRoutes() {
   // Only serve the production build, including the exact HTML uploaded to the CDN.
+  if (!existsSync('dist/index.html')) throw new Error('Run bun run build before previewing');
   const routes: Record<string, Response> = {};
   for (const path of new Glob('**/*').scanSync('dist')) {
     routes['/' + path] = new Response(file('dist/' + path));
   }
-  if (!routes['/index.html']) throw new Error('Run bun run build before previewing');
   routes['/'] = routes['/index.html'];
   return routes;
 }

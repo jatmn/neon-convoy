@@ -60,6 +60,7 @@ Every level has a distinct original looping synthwave arrangement, synthesized i
 Install the [Bun release](https://bun.com/docs/installation) pinned in [`package.json`](package.json).
 
 ```sh
+npm install --global bun@1.5.0
 bun --revision
 ```
 
