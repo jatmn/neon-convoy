@@ -2,7 +2,9 @@ import { readdir, readFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { pathToFileURL } from 'node:url';
 
-export async function deploy(env: NodeJS.ProcessEnv = process.env, request: typeof fetch = fetch) {
+export type UploadRequest = (url: string, init: RequestInit) => Promise<Response>;
+
+export async function deploy(env: NodeJS.ProcessEnv = process.env, request: UploadRequest = fetch) {
   const required = (name: string) => {
     const value = env[name]?.trim();
     if (!value) throw new Error(`Missing ${name}`);

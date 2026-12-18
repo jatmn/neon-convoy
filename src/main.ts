@@ -1,5 +1,4 @@
 import type { GameStatus, Level, Point, Tool } from './types.ts';
-import './style.css';
 import { Game } from './engine.ts';
 import { LEVELS } from './levels.ts';
 import { Renderer } from './renderer.ts';
@@ -450,7 +449,7 @@ loadLevel(0);
 updateSound();
 requestAnimationFrame(frame);
 // Read-only access to the running simulation helps browser integration diagnostics.
-if (import.meta.env.DEV)
+if (process.env.NODE_ENV === 'development')
   window.__NEON_CONVOY__ = {
     get game() {
       return game;

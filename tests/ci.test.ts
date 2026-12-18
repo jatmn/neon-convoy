@@ -98,7 +98,7 @@ void test('core simulation sources select simulation, browser and distribution c
 });
 
 void test('UI and assets exercise browser and distribution', () => {
-  for (const path of ['src/main.ts', 'src/audio.ts', 'src/renderer.ts']) {
+  for (const path of ['src/main.ts', 'src/audio.ts', 'src/renderer.ts', 'scripts/serve.ts']) {
     assertOwnedChecks([path], ownedGame);
   }
   for (const path of ['src/style.css', 'index.html', 'favicon.svg', '.gitattributes', 'public/texture.png']) {
@@ -106,12 +106,9 @@ void test('UI and assets exercise browser and distribution', () => {
   }
 });
 
-void test('auto-discovered Vite and shared Playwright configs exercise browser and distribution', () => {
-  for (const name of ['vite', 'playwright']) {
-    for (const extension of ['ts', 'mts', 'cts', 'js', 'mjs', 'cjs']) {
-      const path = `${name}.config.${extension}`;
-      assertOwnedChecks([path], ownedGame);
-    }
+void test('shared Playwright configs exercise browser and distribution', () => {
+  for (const extension of ['ts', 'mts', 'cts', 'js', 'mjs', 'cjs']) {
+    assertOwnedChecks([`playwright.config.${extension}`], ownedGame);
   }
 });
 

@@ -28,6 +28,7 @@
     "typescript/no-useless-default-assignment": "off"
   },
   "overrides": [
+    { "files": ["scripts/standalone.ts"], "globals": { "HTMLRewriter": "readonly" } },
     {
       "files": ["scripts/deploy.ts", "tests/deploy.test.ts"],
       "rules": {
