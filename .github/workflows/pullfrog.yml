@@ -47,7 +47,7 @@ jobs:
         run: node scripts/pullfrog-command-check.ts
       - name: Run Pullfrog
         if: steps.authorize.outputs.authorized == 'true'
-        # Keep this bootstrap and PULLFROG_VERSION in the helper in sync.
+        # The command helper reads its payload version from this pin's version comment.
         uses: pullfrog/pullfrog@620f8beaaedb187846a9ccd22bb92b5ca1028f71 # v0.1.192
         with:
           prompt: ${{ steps.authorize.outputs.payload }}
@@ -94,7 +94,6 @@ jobs:
           GH_TOKEN: ${{ github.token }}
       - name: Review the pull request
         if: steps.authorize.outputs.authorized == 'true'
-        # Keep this pin and PULLFROG_VERSION in the command helper in sync.
         uses: pullfrog/pullfrog@620f8beaaedb187846a9ccd22bb92b5ca1028f71 # v0.1.192
         with:
           prompt: ${{ inputs.prompt }}
