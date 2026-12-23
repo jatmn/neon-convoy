@@ -48,7 +48,7 @@ test('campaign loads fourteen sectors and wraps after the final rescue', async (
   await page.locator('#levels button').last().click();
   await expect(page.getByRole('heading', { name: 'Event Horizon' })).toBeVisible();
   await expect(page.locator('#timer')).not.toHaveText(firstTimer!);
-  await expect(page.locator('#rescue-total')).toContainText('/');
+  await expect(page.locator('#rescue-total')).toHaveText('/ 18');
   await page.keyboard.press('8');
   await expect(page.locator('[data-tool="warp"]')).toHaveAttribute('aria-pressed', 'true');
   await page.locator('[data-tool="ramp"]').click();
