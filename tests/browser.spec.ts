@@ -51,10 +51,16 @@ test('deploy, pause, speed, restart, and music controls update game state', asyn
 
   await page.getByRole('button', { name: 'Pause' }).click();
   await expect(page.locator('#pause-label')).toBeVisible();
-  const pausedAt = await page.evaluate(() => window.__NEON_CONVOY__.game.elapsed);
-  await page.waitForTimeout(250);
-  const stillPausedAt = await page.evaluate(() => window.__NEON_CONVOY__.game.elapsed);
-  expect(stillPausedAt - pausedAt).toBeLessThan(0.02);
+  const advanced = await page.evaluate(async () => {
+    const { game } = window.__NEON_CONVOY__;
+    const pausedAt = game.elapsed;
+    // The game loop runs on animation frames, so an unpaused convoy would advance here.
+    for (let i = 0; i < 15; i++) {
+      await new Promise<void>((resolve) => requestAnimationFrame(() => resolve()));
+    }
+    return game.elapsed - pausedAt;
+  });
+  expect(advanced).toBe(0);
 
   await page.getByRole('button', { name: 'Toggle double speed' }).click();
   await expect(page.locator('#speed span')).toHaveText('2×');
