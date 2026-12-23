@@ -12,4 +12,4 @@ The shared idea is indirect control: autonomous units follow simple rules while 
 
 Early levels introduce one operation at a time. Later ones combine routing below steel, safe descents, destruction, and construction under time and tool constraints. Modern conveniences include pause-time assignment, fast forward, per-level hints, freely selectable sectors, persistent records, and an unranked terrain editor.
 
-All game visuals are drawn with code. The renderer creates an original multi-state sprite sheet and animated industrial scene. The ten soundtracks are original procedural Web Audio sequences; no recorded commercial music is used. Google Fonts are optional typographic resources loaded by the stylesheet.
+All game visuals are drawn with code. The renderer creates an original multi-state sprite sheet and animated industrial scene. The fourteen soundtracks are original procedural Web Audio sequences; no recorded commercial music is used. The display uses local system fonts.
