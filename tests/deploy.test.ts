@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { mkdtemp, mkdir, writeFile, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { deploy } from '../scripts/deploy.ts';
+import { deploy, type UploadRequest } from '../scripts/deploy.ts';
 
 const env = {
   BUNNY_STORAGE_ZONE: 'neon-convoy',
@@ -16,10 +16,10 @@ void test('deployment uploads only built files, assets before HTML, without an a
   const previous = process.cwd();
   const calls: { url: string; method: string; key: string; body: string }[] = [];
   // oxlint-disable-next-line landmines-testing/no-test-doubles -- Inject fetch to verify uploads without a live CDN.
-  const request: typeof fetch = async (input, init) => {
+  const request: UploadRequest = async (url, init) => {
     assert.ok(init);
     calls.push({
-      url: input instanceof Request ? input.url : input.toString(),
+      url,
       method: init.method!,
       key: new Headers(init.headers).get('AccessKey')!,
       body: typeof init.body === 'string' ? init.body : new TextDecoder().decode(init.body as Uint8Array),

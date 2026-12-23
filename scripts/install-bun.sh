@@ -1,9 +1,8 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-# This registry release contains Bun 1.4.6-canary.1+7bb427f3b.
-version=1.4.5-canary.20261120.1
-digest=59e3917ba5a107440484fbbbdfd58258a16cc1aa65388a0fdb5460124dcd9870b980d38e2a61cc89066ecb6f5b9c4c2d1aa43c2ee059f92239ed11f16ce85f65
+version=1.5.0
+digest=0f8d9d2902aa10918627b102487905f0157633f9d33fa6493ebd69d698772c7a3bf51e163e270b4437b077d3bbc8b467131131366af4df761e6d613c20d1c03e
 archive=$(mktemp)
 trap 'rm -f "$archive"' EXIT
 directory="${RUNNER_TEMP:?}/neon-bun"

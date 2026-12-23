@@ -1,3 +1,4 @@
+import { JSONC } from 'bun';
 import { execFileSync } from 'node:child_process';
 import { appendFileSync, lstatSync, mkdtempSync, readFileSync, realpathSync, rmSync } from 'node:fs';
 import { isBuiltin } from 'node:module';
@@ -5,14 +6,12 @@ import { tmpdir } from 'node:os';
 import { dirname, join, resolve, sep } from 'node:path';
 import { pathToFileURL } from 'node:url';
 
-declare const Bun: { JSONC: { parse(text: string): unknown } };
-
 const fullChecks = { types: true, simulation: true, browser: true, distribution: true, deployment: true };
 
 // Resolver configs can redirect imports without appearing in Bun's metafile.
 const resolverConfig = /(?:^|\/)(?:package|[jt]sconfig(?:\.[^/]+)?)\.json$/;
 const documentedInputs = /^(?:[^/]+\.md|docs\/.*\.md|docs\/screenshots\/[^/]+\.(?:png|jpg|webp))$/;
-const appEntries = /^(?:index\.html|favicon\.svg|vite\.config\.[cm]?[jt]s|\.gitattributes)$/;
+const appEntries = /^(?:index\.html|favicon\.svg|scripts\/serve\.ts|\.gitattributes)$/;
 const sharedPlaywrightConfig = /^playwright\.config\.[cm]?[jt]s$/;
 const ownedInputs = [
   appEntries,
@@ -44,7 +43,7 @@ function inheritedResolverChanged(paths: string[]) {
       seen.add(config);
       // A symlink in the config path can redirect resolution without changing the config itself.
       if (!config.startsWith(join(root, sep)) || realpathSync(config) !== config) return true;
-      const { extends: parent } = Bun.JSONC.parse(readFileSync(config, 'utf8')) as { extends?: unknown };
+      const { extends: parent } = JSONC.parse(readFileSync(config, 'utf8')) as { extends?: unknown };
       if (parent === undefined) continue;
       // Follow local inheritance. Other forms may involve resolution outside this checkout.
       if (typeof parent !== 'string' || !/^\.\.?[\\/]/.test(parent)) return true;

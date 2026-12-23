@@ -10,7 +10,7 @@ for (const entry of ['dist/index.html', 'play.html']) {
     // Fonts are optional; the distributable must play offline.
     await page.route(/^https?:\/\//, (route) => route.abort());
     if (entry.startsWith('dist/')) {
-      // The production site uses module assets, so serve it through Vite preview.
+      // The production site uses module assets, so serve it through the preview server.
       await page.unroute(/^https?:\/\//);
       await page.route(/^https?:\/\//, (route) =>
         new URL(route.request().url()).hostname === '127.0.0.1' ? route.continue() : route.abort(),
