@@ -3,8 +3,6 @@ import { appendFileSync, readFileSync } from 'node:fs';
 const OWNER = 'jatmn';
 const OWNER_ID = 12479882;
 const REPOSITORY = 'jatmn/neon-convoy';
-// Keep aligned with the action bootstrap in .github/workflows/pullfrog.yml.
-const PULLFROG_VERSION = '0.1.137';
 const MAX_PAYLOAD_BYTES = 64 * 1024;
 
 if (
@@ -41,11 +39,18 @@ const commentId = comment.id;
 if (!Number.isSafeInteger(number) || number <= 0 || !Number.isSafeInteger(commentId) || commentId <= 0) {
   throw new Error('Owner command is missing a valid issue number or comment ID');
 }
+// Dependabot updates the action pin and its version comment together. Reading the version there keeps
+// the payload on the release that runs it.
+const workflow = readFileSync(new URL('../.github/workflows/pullfrog.yml', import.meta.url), 'utf8');
+const version = /^[ \t]*uses:[ \t]+pullfrog\/pullfrog@[0-9a-f]{40}[ \t]+#[ \t]+v(\d+\.\d+\.\d+)[ \t]*$/m.exec(
+  workflow,
+)?.[1];
+if (!version) throw new Error('The Pullfrog action pin is missing its release version comment');
 const isPr = Boolean(event.issue.pull_request);
 const url = `https://github.com/${REPOSITORY}/${isPr ? 'pull' : 'issues'}/${number}#issuecomment-${commentId}`;
 const payload = {
   '~pullfrog': true,
-  version: PULLFROG_VERSION,
+  version,
   triggerer: OWNER,
   prompt:
     `The repository owner issued this command in ${REPOSITORY}:\n${comment.body}\n\n` +
